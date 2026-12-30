@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#F5F5F1">
+<title>מאה אחוז · מי שיחק | LEVER GAMES</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230E1C2A'/><g transform='translate(13.3 12) scale(.0342)'><rect width='415' height='415' rx='56' fill='%23C8F463'/><rect y='755' width='415' height='415' rx='56' fill='%2300B4D9'/><rect x='452' y='529' width='642' height='641' rx='56' fill='%235EEAD4'/></g></svg>">
+<!-- The owner's screen: who played, when, and how much. LEVER's app look: a cream page, one dark panel at the top that carries the numbers, white cards under it.
+     Nothing here is secret: the page asks the game's project for the numbers, and the project gives them only to a browser that came in with the owner's password. -->
+<style>
+@font-face{font-family:Heebo;font-weight:400;font-display:swap;src:url(f/heebo-hebrew-400-normal.woff2) format('woff2');unicode-range:U+0590-05FF,U+20AA,U+FB1D-FB4F}
+@font-face{font-family:Heebo;font-weight:700;font-display:swap;src:url(f/heebo-hebrew-700-normal.woff2) format('woff2');unicode-range:U+0590-05FF,U+20AA,U+FB1D-FB4F}
+@font-face{font-family:Heebo;font-weight:900;font-display:swap;src:url(f/heebo-hebrew-900-normal.woff2) format('woff2');unicode-range:U+0590-05FF,U+20AA,U+FB1D-FB4F}
+@font-face{font-family:Outfit;font-weight:600;font-display:swap;src:url(f/outfit-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Outfit;font-weight:800;font-display:swap;src:url(f/outfit-latin-800-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+:root{--bg:#F5F5F1;--card:#fff;--navy:#0E1C2A;--navy2:#33424E;--sub:#5C6975;--lime:#C7F464;--lime2:#A3E635;--olive:#4F6B12;--cyan:#00B4D8;--cyan2:#0077B6;--teal:#5EEAD4;--ok:#22A45B;--warn:#E0982F;--warnbg:#FBEFD9;--warnink:#8A5A00;--bad:#E5484D;--line:rgba(14,28,42,.09);--sec:#ECEDE7;--thead:#EBEDE4;--soft:0 4px 12px -4px rgba(14,28,42,.10);--long:0 18px 40px -20px rgba(14,28,42,.18)}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--navy);font:400 16px/1.5 Outfit,Heebo,system-ui,sans-serif;min-height:100vh;-webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer}
+.num{font-family:Outfit,system-ui,sans-serif;font-variant-numeric:tabular-nums;unicode-bidi:isolate;direction:ltr;display:inline-block}
+svg.ic{width:1.25em;height:1.25em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+:focus-visible{outline:3px solid rgba(0,180,216,.45);outline-offset:2px}
+
+/* ---- the door */
+.door{min-height:100vh;display:grid;place-items:center;padding:24px}
+.door .card{width:min(440px,100%);background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--long);overflow:hidden}
+.door header{display:flex;gap:14px;align-items:center;padding:22px 24px 6px}
+.medal{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,var(--cyan),var(--cyan2));flex:none}
+.medal svg{width:24px;height:24px}
+.door h1{margin:0;font:900 20px/1.2 Heebo,sans-serif}
+.door header p{margin:2px 0 0;color:var(--sub);font-size:14px}
+.door .body{padding:14px 24px 20px}
+.door .lead{margin:0 0 16px;color:var(--navy2);font-size:15px}
+.fld{display:block;margin:0 0 14px}
+.fld span{display:block;font-size:12px;font-weight:700;color:var(--sub);margin:0 0 6px}
+.fld input{width:100%;font:inherit;font-size:16px;padding:11px 14px;color:inherit;background:#F0F0EA;border:1px solid rgba(14,28,42,.12);border-radius:12px;outline:none;transition:background .2s,border-color .2s,box-shadow .2s;direction:ltr;text-align:start}
+.fld input:focus{background:#fff;border-color:var(--cyan);box-shadow:0 0 0 3px rgba(0,180,216,.18)}
+.fld small{display:block;margin:6px 0 0;font-size:12px;color:var(--sub)}
+.msg{margin:0;padding:10px 12px;border-radius:12px;font-size:14px;background:#FDECEC;color:#9B1C20;border:1px solid rgba(229,72,77,.3)}
+.door footer{display:flex;justify-content:flex-end;align-items:center;gap:12px;padding:14px 24px;background:rgba(236,237,231,.5);border-top:1px solid var(--line)}
+.pill{border:0;border-radius:999px;padding:10px 22px;font-weight:900;background:var(--lime);color:var(--navy);transition:background .2s,transform .15s}
+.pill:hover{background:var(--lime2)}.pill:active{transform:scale(.97)}.pill[disabled]{opacity:.55;cursor:default}
+
+/* ---- the board */
+.board{max-width:1180px;margin:0 auto;padding:20px 20px 56px}
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 18px}
+.seal{display:flex;align-items:center;gap:12px;min-width:0;margin-inline-end:auto}
+.seal i{width:40px;height:40px;border-radius:12px;background:var(--lime);color:var(--navy);display:grid;place-items:center;flex:none}
+.seal i svg{width:22px;height:22px}
+.seal b{display:block;font:900 17px/1.2 Heebo,sans-serif;letter-spacing:-.01em}
+.seal small{display:block;font-size:11px;font-weight:700;color:var(--sub)}
+.seg{display:flex;gap:4px;padding:4px;background:var(--sec);border-radius:999px}
+.seg button{border:0;background:none;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700;color:var(--sub)}
+.seg button[aria-pressed=true]{background:var(--navy);color:#fff}
+.ghost{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 14px;font-size:13px;font-weight:700;color:var(--navy2);box-shadow:var(--soft)}
+.ghost:hover{border-color:rgba(0,180,216,.5);color:var(--cyan2)}
+.ghost.spin svg{animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+
+.hero{position:relative;overflow:hidden;background:var(--navy);color:#fff;border-radius:28px;padding:26px 28px 28px;box-shadow:var(--long)}
+.hero .blob{position:absolute;width:320px;height:320px;border-radius:50%;filter:blur(70px);opacity:.2;pointer-events:none}
+.hero .b1{background:var(--lime);top:-140px;inset-inline-start:-80px}.hero .b2{background:var(--cyan);bottom:-170px;inset-inline-end:8%}
+.hero>*:not(.blob){position:relative}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;background:rgba(199,244,100,.25);color:var(--lime)}
+.hero h1{margin:12px 0 4px;font:900 34px/1.1 Heebo,sans-serif;letter-spacing:-.01em}
+.hero p{margin:0;color:rgba(255,255,255,.72);font-size:15px}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:22px 0 0}
+.tile{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:14px 16px;min-width:0}
+.tile .hd{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;font-weight:700;color:rgba(255,255,255,.72)}
+.tile .hd i{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:rgba(255,255,255,.1)}
+.tile .hd i svg{width:16px;height:16px}
+.tile .v{font:800 34px/1.1 Outfit,sans-serif;margin:8px 0 2px;font-variant-numeric:tabular-nums;unicode-bidi:isolate;direction:ltr;text-align:end}
+.tile .s{font-size:12px;color:rgba(255,255,255,.6)}
+.tile.cyan .hd i{color:var(--cyan)}.tile.ok .hd i{color:#6FD99A}.tile.lime .hd i{color:var(--lime)}
+.tile.hl{background:var(--lime);border-color:transparent;color:var(--navy)}.tile.hl .hd{color:rgba(14,28,42,.75)}.tile.hl .hd i{background:var(--navy);color:var(--lime)}.tile.hl .s{color:rgba(14,28,42,.65)}
+
+.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;margin:16px 0 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--soft);padding:18px 20px;min-width:0}
+.sh{display:flex;align-items:center;gap:10px;margin:0 0 14px}
+.sh .chip{font-size:11px;font-weight:700;padding:3px 10px;border-radius:999px;background:rgba(199,244,100,.25);color:var(--olive)}
+.sh h2{margin:0;font:900 17px/1.2 Heebo,sans-serif}
+.bars{display:grid;gap:8px;max-height:330px;overflow:auto;padding-inline-end:2px}
+.bar{display:grid;grid-template-columns:86px minmax(0,1fr) 34px;gap:10px;align-items:center;font-size:13px}
+.bar .l{color:var(--sub);white-space:nowrap}
+.bar .t{height:24px;border-radius:999px;background:var(--sec);overflow:hidden}
+.bar .t i{display:flex;align-items:center;height:100%;min-width:24px;border-radius:999px;background:linear-gradient(to left,var(--lime),var(--cyan));padding:0 10px;font-style:normal;font-size:11px;font-weight:700;color:var(--navy);white-space:nowrap;overflow:hidden}
+.bar .n{font:800 15px Outfit,sans-serif;text-align:end;font-variant-numeric:tabular-nums}
+.devs{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 0;padding:14px 0 0;border-top:1px solid var(--line)}
+.dev{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--navy2);background:var(--sec);border-radius:12px;padding:8px 12px}
+.dev svg{color:var(--cyan2)}.dev b{font:800 15px Outfit,sans-serif}
+
+.tabs{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:22px 0 12px}
+.tabs button{border:0;background:none;border-radius:999px;padding:8px 18px;font-weight:700;color:var(--sub)}
+.tabs button[aria-selected=true]{background:var(--lime);color:var(--navy)}
+.tabs .find{margin-inline-start:auto;display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px;box-shadow:var(--soft);color:var(--sub)}
+.tabs .find input{border:0;outline:0;background:none;font:inherit;font-size:14px;color:var(--navy);width:11em}
+.tbl{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--soft);overflow:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap}
+th{position:sticky;top:0;background:var(--thead);text-align:start;font-size:12px;font-weight:700;color:var(--sub);padding:10px 14px}
+td{padding:11px 14px;border-top:1px solid var(--line);vertical-align:middle}
+tbody tr:hover{background:rgba(0,180,216,.05)}
+td.e,th.e{text-align:end}
+.who{font-weight:700}.who.anon{font-weight:400;color:var(--sub)}.who small{font:600 11px Outfit,sans-serif;color:var(--sub);margin-inline-start:6px}
+.bdg{display:inline-flex;align-items:center;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px}
+.bdg.cyan{background:rgba(0,180,216,.12);color:var(--cyan2)}.bdg.navy{background:rgba(14,28,42,.08);color:var(--navy)}.bdg.ok{background:rgba(34,164,91,.13);color:#157A42}.bdg.amber{background:var(--warnbg);color:var(--warnink)}.bdg.bad{background:#FDECEC;color:#9B1C20}.bdg.muted{background:var(--sec);color:var(--sub)}
+.dim{color:var(--sub)}
+
+.state{display:grid;justify-items:center;text-align:center;gap:6px;padding:44px 20px}
+.state i{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:rgba(0,180,216,.12);color:var(--cyan2);margin:0 0 6px}
+.state i svg{width:26px;height:26px}
+.state b{font:900 18px Heebo,sans-serif}.state p{margin:0;color:var(--sub);max-width:34em;font-size:14px}
+.state.bad i{background:#FDECEC;color:var(--bad)}
+.sk{border-radius:12px;background:linear-gradient(90deg,var(--sec),#f6f7f2,var(--sec));background-size:200% 100%;animation:sk 1.2s linear infinite}@keyframes sk{to{background-position:-200% 0}}
+.foot{margin:18px 2px 0;font-size:12px;color:var(--sub)}
+@media (max-width:860px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:minmax(0,1fr)}.hero{padding:22px 18px;border-radius:22px}.hero h1{font-size:28px}.tile .v{font-size:28px}.tabs .find{margin-inline-start:0;flex:1 1 100%}.tabs .find input{width:100%}}
+@media (prefers-reduced-motion:reduce){.sk,.ghost.spin svg{animation:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.8a3.5 3.5 0 0 1 0 6.4"/><path d="M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/></symbol>
+<symbol id="i-door" viewBox="0 0 24 24"><path d="M14 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></symbol>
+<symbol id="i-out" viewBox="0 0 24 24"><path d="M10 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h4"/><path d="M15 17l5-5-5-5"/><path d="M20 12H9"/></symbol>
+<symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol>
+<symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 2"/><path d="M9.5 2.5h5"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.3-4.5L4 8.5"/><path d="M4 4v4.5h4.5"/><path d="M4 13a8 8 0 0 0 14.3 4.5l1.7-2"/><path d="M20 20v-4.5h-4.5"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></symbol>
+<symbol id="i-desk" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8.5 20h7"/><path d="M12 16v4"/></symbol>
+<symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4"/><path d="M5 4h11l-1.5 4L16 12H5"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.5 2.5 20h19z"/><path d="M12 10v4.5"/><path d="M12 17.3v.2"/></symbol>
+<symbol id="i-game" viewBox="0 0 24 24"><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M9 17h6l-2.5-8H9"/><path d="M15 9h3"/></symbol>
+</defs></svg>
+
+<main class="door" id="door" hidden>
+  <form class="card" id="enter" autocomplete="on">
+    <header><i class="medal"><svg class="ic"><use href="#i-lock"/></svg></i><div><h1>המסך של בעל המשחק</h1><p>מאה אחוז · LEVER GAMES</p></div></header>
+    <div class="body">
+      <p class="lead" id="lead"></p>
+      <label class="fld"><span id="pwl">סיסמה</span><input id="pw" type="password" minlength="8" maxlength="200" required><small id="pwh"></small></label>
+      <label class="fld" id="pw2f" hidden><span>הסיסמה שוב</span><input id="pw2" type="password" minlength="8" maxlength="200" autocomplete="new-password"></label>
+      <p class="msg" id="msg" role="alert" hidden></p>
+    </div>
+    <footer><button class="pill" id="go">כניסה</button></footer>
+  </form>
+</main>
+
+<div class="board" id="board" hidden>
+  <div class="top">
+    <div class="seal"><i><svg class="ic"><use href="#i-game"/></svg></i><div><b>מאה אחוז</b><small>מי שיחק, מתי וכמה</small></div></div>
+    <div class="seg" id="range" role="group" aria-label="טווח הימים"><button data-d="7">7 ימים</button><button data-d="30">30 ימים</button><button data-d="90">90 ימים</button></div>
+    <button class="ghost" id="again"><svg class="ic"><use href="#i-refresh"/></svg>רענון</button>
+    <button class="ghost" id="leave"><svg class="ic"><use href="#i-out"/></svg>יציאה</button>
+  </div>
+  <section class="hero">
+    <i class="blob b1"></i><i class="blob b2"></i>
+    <span class="eyebrow">LEVER GAMES</span>
+    <h1>מי שיחק</h1>
+    <p id="when"></p>
+    <div class="tiles" id="tiles"></div>
+  </section>
+  <div id="rest"></div>
+  <p class="foot">כניסות מהמחשב שבו מפתחים את המשחק ומבדיקות אוטומטיות לא נספרות. שחקן בלי שם מופיע כאנונימי, עם סימן אקראי של הדפדפן שלו.</p>
+</div>
+
+<script>
+(() => {
+  const API = 'https://lubjbjwxwptpgjghrabq.supabase.co/rest/v1/rpc/', PUB = 'sb_publishable_fJ_4FozposDpacnuly4Ysw_qkhEy58W';
+  const $ = (q) => document.querySelector(q), esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const ic = (n) => `<svg class="ic"><use href="#i-${n}"/></svg>`, num = (v) => `<bdi class="num">${esc(typeof v === 'number' ? v.toLocaleString('en-US') : v)}</bdi>`;
+  const rpc = async (fn, body) => { const r = await fetch(API + fn, { method: 'POST', headers: { apikey: PUB, 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) }); if (!r.ok) throw new Error('http ' + r.status); return r.json(); };
+  const SRC = { fb: 'פייסבוק', ig: 'אינסטגרם', wa: 'וואטסאפ', google: 'גוגל', room: 'קישור לחדר', direct: 'ישיר', other: 'אתר אחר' }, DEV = { phone: 'טלפון', desk: 'מחשב' }, JOB = { courier: 'שליח', charger: 'צפר' }, VEH = { scooter: 'קטנוע', bike: 'אופניים', kick: 'קורקינט', trike: 'ריקשה', stack: 'קורקינט וערימה' };
+  const EV = { visit: ['נכנס למשחק', 'cyan'], start: ['התחיל משמרת', 'navy'], end: ['סיים משמרת', 'ok'], race: ['מרוץ אונליין', 'amber'], fail: ['המשחק לא עלה', 'bad'] };
+  const TZ = 'Asia/Jerusalem', fDay = new Intl.DateTimeFormat('he-IL', { timeZone: TZ, weekday: 'short', day: '2-digit', month: '2-digit' }), fAt = new Intl.DateTimeFormat('he-IL', { timeZone: TZ, day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }), fClock = new Intl.DateTimeFormat('he-IL', { timeZone: TZ, hour: '2-digit', minute: '2-digit' });
+  const at = (s) => num(fAt.format(new Date(s)).replace(',', '')), mins = (sec) => sec >= 60 ? Math.round(sec / 60) : +(sec / 60).toFixed(1);
+  const ago = (s, now) => { const m = Math.max(0, (now - new Date(s)) / 60000); return m < 1 ? 'עכשיו' : m < 60 ? `לפני ${num(Math.round(m))} דק׳` : m < 1440 ? `לפני ${num(Math.round(m / 60))} שע׳` : Math.round(m / 1440) === 1 ? 'אתמול' : `לפני ${num(Math.round(m / 1440))} ימים`; };
+  const state = (icon, head, text, bad) => `<div class="card state${bad ? ' bad' : ''}"><i>${ic(icon)}</i><b>${esc(head)}</b><p>${esc(text)}</p></div>`;
+  let key = '', days = 30, tab = 'players', data = null, find = ''; try { key = localStorage.getItem('zik-owner') || ''; days = +localStorage.getItem('zik-owner-days') || 30; } catch {}
+
+  // ---- the door: the first password given becomes the password
+  const door = async (note) => { $('#board').hidden = true; $('#door').hidden = false; $('#msg').hidden = !note; $('#msg').textContent = note || ''; let st = 'set'; try { st = await rpc('owner_state'); } catch { $('#msg').hidden = false; $('#msg').textContent = 'אין חיבור לשרת של המשחק. לבדוק את האינטרנט ולרענן את הדף.'; }
+    const fresh = st === 'new'; $('#enter').dataset.fresh = fresh ? 1 : ''; $('#lead').textContent = fresh ? 'זו הכניסה הראשונה. הסיסמה שתיקבע עכשיו היא הסיסמה של המסך הזה מכאן והלאה.' : 'המסך הזה פתוח רק למי שיודע את הסיסמה שנקבעה בכניסה הראשונה.'; $('#pwl').textContent = fresh ? 'סיסמה חדשה' : 'סיסמה'; $('#pwh').textContent = fresh ? 'לפחות 8 תווים. כדאי לשמור אותה במנהל הסיסמאות.' : ''; $('#pw').autocomplete = fresh ? 'new-password' : 'current-password'; $('#pw2f').hidden = !fresh; $('#go').textContent = fresh ? 'לקבוע סיסמה ולהיכנס' : 'כניסה'; $('#pw').focus(); };
+  $('#enter').addEventListener('submit', async (e) => { e.preventDefault(); const pw = $('#pw').value, say = (t) => { $('#msg').hidden = false; $('#msg').textContent = t; };
+    if (pw.length < 8) return say('הסיסמה קצרה מדי. צריך לפחות 8 תווים.'); if ($('#enter').dataset.fresh && pw !== $('#pw2').value) return say('שתי הסיסמאות לא זהות. להקליד שוב את השנייה.');
+    $('#go').disabled = true; try { const r = await rpc('owner_enter', { pw }); if (r.ok) { key = r.key; try { localStorage.setItem('zik-owner', key); } catch {} $('#pw').value = $('#pw2').value = ''; $('#door').hidden = true; load(); } else say(r.why === 'wait' ? `יותר מדי ניסיונות. לנסות שוב בעוד ${r.sec} שניות.` : r.why === 'short' ? 'הסיסמה קצרה מדי. צריך לפחות 8 תווים.' : 'הסיסמה לא נכונה. לבדוק את השפה ואת Caps Lock ולנסות שוב.'); } catch { say('אין חיבור לשרת של המשחק. לבדוק את האינטרנט ולנסות שוב.'); } $('#go').disabled = false; });
+
+  // ---- the board
+  const tiles = (t) => { const T = (cls, label, icon, v, s) => `<div class="tile ${cls}"><div class="hd"><span>${label}</span><i>${ic(icon)}</i></div><div class="v">${esc(v.toLocaleString('en-US'))}</div><div class="s">${s}</div></div>`;
+    return T('cyan', 'כניסות', 'door', t.visits, `${num(t.first)} מהן בפעם הראשונה`) + T('hl', 'שחקנים', 'users', t.players, `${num(t.named)} מהם כתבו שם`) + T('ok', 'משמרות', 'bolt', t.shifts, `${num(t.ended)} הסתיימו · ${num(t.races)} מרוצי אונליין`) + T('lime', 'דקות משחק', 'timer', mins(t.sec), t.fails ? `אצל ${num(t.fails)} המשחק לא עלה` : 'במשמרות שהסתיימו'); };
+  const bars = (rows, lab, note) => { const mx = Math.max(1, ...rows.map((r) => r.n)); return rows.map((r) => `<div class="bar"><span class="l">${lab(r)}</span><span class="t"><i style="width:${Math.max(4, r.n / mx * 100).toFixed(1)}%">${note ? note(r) : ''}</i></span><span class="n">${esc(r.n)}</span></div>`).join(''); };
+  const who = (name, id) => name ? `<span class="who">${esc(name)}</span>` : `<span class="who anon">אנונימי<small>${esc(String(id || '').slice(0, 5))}</small></span>`;
+  const players = (d) => { const q = find.trim().toLowerCase(), L = d.players.filter((p) => !q || (p.name || 'אנונימי').toLowerCase().includes(q)); if (!L.length) return state('search', 'אין שחקן בשם הזה', 'לנסות חלק אחר של השם, או למחוק את החיפוש.');
+    return `<div class="tbl"><table><thead><tr><th>שחקן</th><th class="e">כניסות</th><th class="e">משמרות</th><th class="e">מרוצים</th><th class="e">דקות משחק</th><th class="e">המשמרת הכי טובה</th><th>מכשיר</th><th>הגיע דרך</th><th>נראה לאחרונה</th></tr></thead><tbody>${L.map((p) => `<tr><td>${who(p.name, p.who)}</td><td class="e">${num(p.visits)}</td><td class="e">${num(p.shifts)}</td><td class="e">${p.races ? num(p.races) : '<span class="dim">-</span>'}</td><td class="e">${p.sec ? num(mins(p.sec)) : '<span class="dim">-</span>'}</td><td class="e">${p.best != null ? num('₪' + p.best.toLocaleString('en-US')) : '<span class="dim">-</span>'}</td><td>${esc(DEV[p.dev] || p.dev || '')}</td><td>${esc(SRC[p.src] || p.src || '')}</td><td title="${esc(fAt.format(new Date(p.last_at)))}">${ago(p.last_at, new Date(d.now))}</td></tr>`).join('')}</tbody></table></div>`; };
+  const what = (f) => [JOB[f.job], VEH[f.veh], f.ev === 'end' && f.sec != null ? `${mins(f.sec)} דק׳` : '', f.ev === 'end' && f.n != null ? (f.job === 'charger' ? `${f.n} קורקינטים` : `${f.n} משלוחים`) : '', f.ev === 'end' && f.net != null ? `₪${f.net.toLocaleString('en-US')} נטו` : '', f.ev === 'race' && f.n ? `${f.n} שחקנים` : '', f.ev === 'visit' ? `${DEV[f.dev] || ''} · ${SRC[f.src] || f.src || ''}${f.first ? ' · פעם ראשונה' : ''}` : ''].filter(Boolean).map(esc).join(' · ');
+  const feed = (d) => `<div class="tbl"><table><thead><tr><th>מתי</th><th>מי</th><th>מה קרה</th><th>פרטים</th></tr></thead><tbody>${d.feed.map((f) => `<tr><td>${at(f.at)}</td><td>${who(f.name, f.who)}</td><td><span class="bdg ${(EV[f.ev] || ['', 'muted'])[1]}">${esc((EV[f.ev] || [f.ev])[0])}</span></td><td class="dim">${what(f)}</td></tr>`).join('')}</tbody></table></div>`;
+  const body = () => { const d = data; $('#rest').querySelector('#list').innerHTML = tab === 'players' ? players(d) : feed(d); for (const b of document.querySelectorAll('.tabs button')) b.setAttribute('aria-selected', b.dataset.t === tab); $('.tabs .find').hidden = tab !== 'players'; };
+  const draw = () => { const d = data, t = d.totals; $('#when').innerHTML = `${num(d.days)} הימים האחרונים · עודכן בשעה ${num(fClock.format(new Date(d.now)))}`; $('#tiles').innerHTML = tiles(t);
+    if (!d.feed.length) { $('#rest').innerHTML = `<div style="margin-top:16px">${state('door', 'עוד אף אחד לא נכנס', 'כשמישהו ייכנס למשחק מהקישור הציבורי, הוא יופיע כאן עם השם שכתב, מתי נכנס וכמה שיחק.')}</div>`; return; }
+    const byday = [...d.byday].reverse().map((r) => ({ ...r, n: r.visits })), src = d.src.map((r) => ({ ...r }));
+    $('#rest').innerHTML = `<div class="grid"><div class="card"><div class="sh"><span class="chip">לפי יום</span><h2>כניסות</h2></div><div class="bars">${bars(byday, (r) => num(fDay.format(new Date(r.d + 'T12:00:00Z'))), (r) => `${r.players} שחקנים`)}</div></div><div class="card"><div class="sh"><span class="chip">מקור</span><h2>מאיפה הגיעו</h2></div><div class="bars">${bars(src, (r) => esc(SRC[r.k] || r.k))}</div><div class="devs">${d.dev.map((r) => `<span class="dev">${ic(r.k === 'phone' ? 'phone' : 'desk')}${esc(DEV[r.k] || r.k)} <b>${esc(r.n)}</b></span>`).join('')}</div></div></div><div class="tabs" role="tablist"><button role="tab" data-t="players">שחקנים · ${num(d.players.length)}</button><button role="tab" data-t="feed">מה קרה לאחרונה · ${num(d.feed.length)}</button><label class="find">${ic('search')}<input id="find" type="search" placeholder="חיפוש לפי שם" autocomplete="off"></label></div><div id="list"></div>`;
+    $('#find').value = find; $('#find').addEventListener('input', (e) => { find = e.target.value; $('#rest').querySelector('#list').innerHTML = players(data); }); for (const b of document.querySelectorAll('.tabs button')) b.addEventListener('click', () => { tab = b.dataset.t; body(); }); body(); };
+  const load = async () => { $('#door').hidden = true; $('#board').hidden = false; for (const b of document.querySelectorAll('#range button')) b.setAttribute('aria-pressed', +b.dataset.d === days); $('#again').classList.add('spin');
+    if (!data) { $('#when').textContent = 'מביא את הנתונים…'; $('#tiles').innerHTML = '<div class="tile sk" style="height:108px"></div>'.repeat(4); $('#rest').innerHTML = '<div class="card sk" style="height:220px;margin-top:16px"></div>'; }
+    try { const d = await rpc('owner_data', { k: key, days }); if (!d || !d.ok) { key = ''; data = null; try { localStorage.removeItem('zik-owner'); } catch {} $('#again').classList.remove('spin'); return door('הכניסה הקודמת פגה. להיכנס שוב עם הסיסמה.'); } data = d; draw(); }
+    catch { if (!data) { $('#when').textContent = ''; $('#tiles').innerHTML = ''; } $('#rest').innerHTML = `<div style="margin-top:16px">${state('alert', 'הנתונים לא הגיעו', 'לבדוק את החיבור לאינטרנט וללחוץ על ״רענון״. אם זה חוזר, השרת של המשחק לא זמין כרגע.', true)}</div>`; }
+    $('#again').classList.remove('spin'); };
+  $('#range').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; days = +b.dataset.d; try { localStorage.setItem('zik-owner-days', days); } catch {} load(); });
+  $('#again').addEventListener('click', load);
+  $('#leave').addEventListener('click', async () => { const k = key; key = ''; data = null; try { localStorage.removeItem('zik-owner'); } catch {} door(); try { await rpc('owner_leave', { k }); } catch {} });
+  key ? load() : door();
+})();
+</script>
+</body>
+</html>
